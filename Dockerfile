@@ -1,8 +1,9 @@
 FROM storm:2.6.0
 
-# Copy the pre-built storm-starter examples JAR from local directory
+# Download the pre-built storm-starter examples JAR
 USER root
-COPY storm-starter-2.6.0.jar /storm-starter.jar
-RUN chown storm:storm /storm-starter.jar
+RUN curl -sL -o /storm-starter.jar \
+    https://repo1.maven.org/maven2/org/apache/storm/storm-starter/2.6.0/storm-starter-2.6.0.jar && \
+    chown storm:storm /storm-starter.jar
 
 USER storm

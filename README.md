@@ -24,11 +24,19 @@ docker-compose up -d
 
 This will:
 - Pull the official Storm 2.6.0 Docker image
-- Download the storm-starter examples JAR
+- Download the storm-starter examples JAR from Maven Central
 - Start Zookeeper, Nimbus, Supervisor, and UI containers
 
 ### 2. Verify the Cluster is Running
 
+**Option 1: Using the helper script**
+```bash
+./verify-cluster.sh
+```
+
+This will check container status, Zookeeper, Nimbus, and provide the Storm UI URL.
+
+**Option 2: Manual verification**
 ```bash
 docker-compose ps
 ```
@@ -61,14 +69,14 @@ There are several ways to monitor and view the WordCount results:
 4. Click on the `count` bolt to see detailed statistics
 5. Scroll down to see the executor details and logs
 
-#### B. Supervisor Logs (Real-time word counts)
-The WordCount topology prints results to stdout. View them in the supervisor logs:
+#### B. View Word Counts Script (Recommended for CLI)
+Use the helper script to extract and display word counts from the worker logs:
 
 ```bash
-docker logs -f storm-supervisor
+./view-wordcount-logs.sh
 ```
 
-Look for lines showing word counts like:
+This will show the latest word counts in a clean format:
 ```
 the: 142
 cow: 89
@@ -76,7 +84,7 @@ jumped: 45
 ...
 ```
 
-Press `Ctrl+C` to stop following the logs.
+The script automatically finds the correct worker log file and extracts the word count data.
 
 #### C. Check Topology Status
 View all running topologies:
@@ -114,6 +122,44 @@ docker exec -it storm-nimbus storm jar /storm-starter.jar org.apache.storm.start
 docker exec -it storm-nimbus storm jar /storm-starter.jar org.apache.storm.starter.RollingTopWords rolling-topwords
 ```
 
+## Helper Scripts
+
+This project includes several helper scripts to simplify cluster management:
+
+### restart-cluster.sh
+Completely restart the cluster by removing all containers and starting fresh:
+```bash
+./restart-cluster.sh
+```
+
+This script will:
+- Stop all Storm containers
+- Remove them completely
+- Start a fresh cluster
+- Display the status of all services
+
+### verify-cluster.sh
+Check the health and status of your Storm cluster:
+```bash
+./verify-cluster.sh
+```
+
+Shows:
+- Container status
+- Zookeeper status
+- Nimbus version
+- Active topologies
+- Storm UI access link
+- Cluster summary via API
+
+### view-wordcount-logs.sh
+Extract and display word counts from the WordCount topology:
+```bash
+./view-wordcount-logs.sh
+```
+
+Automatically locates worker logs and displays word counts in a readable format.
+
 ## Useful Commands
 
 ### View running topologies
@@ -135,6 +181,11 @@ docker exec -it storm-nimbus bash
 
 ```bash
 docker-compose down
+```
+
+Or use the restart script to do a complete cleanup and restart:
+```bash
+./restart-cluster.sh
 ```
 
 ## Troubleshooting
