@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  zookeeper:
+    image: zookeeper:3.8
+    container_name: storm-zookeeper
+    ports:
+      - "2181:2181"
+    networks:
+      - storm-net
+
+  nimbus:
+    build: .
+    container_name: storm-nimbus
+    command: storm nimbus
+    depends_on:
+      - zookeeper
+    ports:
+      - "6627:6627"
+    networks:
+      - storm-net
+    environment:
+      - STORM_ZOOKEEPER_SERVERS=zookeeper
+    restart: on-failure
+
+  supervisor:
+    build: .
+    container_name: storm-supervisor
+    command: storm supervisor
+    depends_on:
+      - nimbus
+      - zookeeper
+    networks:
+      - storm-net
+    environment:
+      - STORM_ZOOKEEPER_SERVERS=zookeeper
+      - STORM_NIMBUS_SEEDS=nimbus
+    restart: on-failure
+
+  ui:
+    build: .
+    container_name: storm-ui
+    command: storm ui
+    depends_on:
+      - nimbus
+    ports:
+      - "8081:8080"
+    networks:
+      - storm-net
+    environment:
+      - STORM_ZOOKEEPER_SERVERS=zookeeper
+      - STORM_NIMBUS_SEEDS=nimbus
+    restart: on-failure
+
+networks:
+  storm-net:
+    driver: bridge

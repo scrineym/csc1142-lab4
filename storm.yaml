@@ -1,0 +1,14 @@
+storm.zookeeper.servers:
+  - "zookeeper"
+
+nimbus.seeds: ["nimbus"]
+
+storm.local.dir: "/opt/storm-data"
+
+supervisor.slots.ports:
+  - 6700
+  - 6701
+  - 6702
+  - 6703
+
+ui.port: 8080
